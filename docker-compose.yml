@@ -1,0 +1,26 @@
+# Runs only the Next.js client. spring-api and express-api must already be running on the host
+# (e.g. `./mvnw spring-boot:run` and `bun run dev`). For the full stack, use the workspace-level
+# file instead: docker compose -f .github/docker-compose.yml --project-directory . up --build
+#
+#   docker compose up --build        (from client-side/)
+name: cdac-client
+
+services:
+  client:
+    build:
+      context: .
+      args:
+        # Baked into the browser bundle at build time, so these must be reachable from the browser.
+        NEXT_PUBLIC_SPRING_API_URL: ${NEXT_PUBLIC_SPRING_API_URL:-http://localhost:8080}
+        NEXT_PUBLIC_EXPRESS_API_URL: ${NEXT_PUBLIC_EXPRESS_API_URL:-http://localhost:5000}
+    restart: unless-stopped
+    environment:
+      # Read at runtime by server code inside the container: "localhost" there is the container
+      # itself, so reach the APIs on the host through host.docker.internal.
+      SPRING_API_URL: ${SPRING_API_URL:-http://host.docker.internal:8080}
+      EXPRESS_API_URL: ${EXPRESS_API_URL:-http://host.docker.internal:5000}
+    # Docker Desktop resolves host.docker.internal already; this makes it work on Linux too.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "3000:3000"

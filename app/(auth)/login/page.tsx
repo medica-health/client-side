@@ -12,10 +12,13 @@
  *
  * PLACEHOLDER: structure only. Replace the body with the real page.
  */
-import { Placeholder } from "@/components/placeholder";
+import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Log in" };
 
 export default function LoginPage() {
-  return <Placeholder title="Log in" route="/login" />;
+  return (
+    <>
+    </>
+  );
 }
